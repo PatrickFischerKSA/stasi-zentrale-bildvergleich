@@ -1,5 +1,6 @@
 import {useRef,useState,type ReactNode} from 'react';
 import {storySections,type StoryStation} from '@/lib/story-sections';
+import {useStoryMotion} from '@/lib/use-story-motion';
 import {HomeSection,HomeSections} from './site-manager';
 import {sorted,type SectionLayout,type Block,type SitePage} from '@/lib/site-model';
 import './kaelter-story.css';
@@ -62,13 +63,16 @@ function Station({station,onEdit,dark}:{station:StoryStation;onEdit?:Edit;dark:b
 }
 
 export function KaelterStory({page,onEdit,layouts=[]}:{page:SitePage;onEdit?:Edit;layouts?:SectionLayout[]}){
+ const root=useRef<HTMLElement>(null),progress=useRef<HTMLDivElement>(null);
+ useStoryMotion(root,progress,page.blocks.map(b=>b.id).join('|')+';'+layouts.map(l=>l.id+':'+l.visible+':'+l.order).join('|'));
  const {intro,chapters}=storySections(page.blocks);
  const deck=intro.find(b=>b.id==='story-hero-deck');
  const all=sorted(page.blocks);
  const cover=all.find(b=>b.kind==='image'&&b.alt.includes('Beleuchtetes Konzerthaus'))||all.find(b=>b.kind==='image');
  // The cover is used once: at the opening, then recalled by the contemporary comparison.
  const displayed=chapters.map(c=>({...c,stations:c.stations.map(s=>({...s,blocks:s.blocks.filter(b=>b.id!==cover?.id)}))}));
- return <main className="kaelter-story">
+ return <main className="kaelter-story" ref={root}>
+  <div className="story-reading-progress" ref={progress} role="progressbar" aria-label="Lesefortschritt" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}/>
   <header className="story-hero" id="anfang">
    <div className="story-hero-copy"><p className="story-eyebrow">Andreas Pflüger · Berlin 1989 / 2026</p><h1>{page.title||'Kälter'}</h1><div className="story-deck" data-story-block={deck?.id}><p>{deck?.text||"Eine Stadt im Umbruch.\nEine Frau auf der Jagd."}</p>{deck&&<EditButton block={deck} onEdit={onEdit}/>}</div>
     {intro.filter(b=>b.id!==cover?.id&&b.id!==deck?.id).map(b=><BodyBlock key={b.id} block={b} onEdit={onEdit}/>)}
