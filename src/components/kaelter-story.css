@@ -46,3 +46,5 @@
 }
 @media(prefers-reduced-motion:reduce){.kaelter-story .story-motion-pending{opacity:1;transform:none}.story-hero-picture{transform:none!important}.kaelter-story *{animation:none!important;transition:none!important}}
 @media print{.story-reading-progress{display:none}.story-chapter-nav{position:static}.kaelter-story .story-motion-pending{opacity:1!important;transform:none!important}.kaelter-story *{animation:none!important;transform:none!important}}
+
+.story-introduction{max-width:72ch;margin-inline:auto;padding:clamp(3rem,7vw,6rem) 1.5rem;scroll-margin-top:2rem}.story-introduction .story-copy-block{font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.85}.story-introduction p{white-space:pre-line}

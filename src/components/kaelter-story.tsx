@@ -67,6 +67,7 @@ export function KaelterStory({page,onEdit,layouts=[]}:{page:SitePage;onEdit?:Edi
  useStoryMotion(root,progress,page.blocks.map(b=>b.id).join('|')+';'+layouts.map(l=>l.id+':'+l.visible+':'+l.order).join('|'));
  const {intro,chapters}=storySections(page.blocks);
  const deck=intro.find(b=>b.id==='story-hero-deck');
+ const introduction=intro.find(b=>b.id==='3b388bed-5b27-41be-909b-b6a83eae7e09');
  const all=sorted(page.blocks);
  const cover=all.find(b=>b.kind==='image'&&b.alt.includes('Beleuchtetes Konzerthaus'))||all.find(b=>b.kind==='image');
  // The cover is used once: at the opening, then recalled by the contemporary comparison.
@@ -75,12 +76,13 @@ export function KaelterStory({page,onEdit,layouts=[]}:{page:SitePage;onEdit?:Edi
   <div className="story-reading-progress" ref={progress} role="progressbar" aria-label="Lesefortschritt" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}/>
   <header className="story-hero" id="anfang">
    <div className="story-hero-copy"><p className="story-eyebrow">Andreas Pflüger · Berlin 1989 / 2026</p><h1>{page.title||'Kälter'}</h1><div className="story-deck" data-story-block={deck?.id}><p>{deck?.text||"Eine Stadt im Umbruch.\nEine Frau auf der Jagd."}</p>{deck&&<EditButton block={deck} onEdit={onEdit}/>}</div>
-    {intro.filter(b=>b.id!==cover?.id&&b.id!==deck?.id).map(b=><BodyBlock key={b.id} block={b} onEdit={onEdit}/>)}
-    <a className="story-start" href="#kapitel-1">Die Geschichte entdecken <span aria-hidden="true">↓</span></a>
+    {intro.filter(b=>b.id!==cover?.id&&b.id!==deck?.id&&b.id!==introduction?.id).map(b=><BodyBlock key={b.id} block={b} onEdit={onEdit}/>)}
+    <a className="story-start" href={introduction?"#einstieg":"#kapitel-1"}>Die Geschichte entdecken <span aria-hidden="true">↓</span></a>
    </div>
    {cover&&<div className="story-hero-picture"><Media block={cover} onEdit={onEdit}/><span className="story-cover-label" aria-hidden="true">Berlin. Damals und heute.</span></div>}
    <div className="story-hero-index" aria-hidden="true"><span>Literatur</span><span>Geschichte</span><span>Gegenwart</span></div>
   </header>
+  {introduction&&<section className="story-introduction" id="einstieg" aria-label="Einstieg in die Scrollstory"><BodyBlock block={introduction} onEdit={onEdit}/></section>}
   <nav className="story-chapter-nav" aria-label="Kapitel der Scrollstory">{chapters.filter(c=>layouts.find(l=>l.id==='story-'+c.heading.id)?.visible!==false).sort((a,b)=>(layouts.find(l=>l.id==='story-'+a.heading.id)?.order??chapters.indexOf(a))-(layouts.find(l=>l.id==='story-'+b.heading.id)?.order??chapters.indexOf(b))).map(c=><a key={c.heading.id} href={'#kapitel-'+(c.number||'quellen')}><span>{c.number?c.number.padStart(2,'0'):'↗'}</span>{' '}{c.number?c.title:c.heading.text}</a>)}</nav>
   <HomeSections>{displayed.map((chapter,i)=><HomeSection key={chapter.heading.id} id={'story-'+chapter.heading.id} label={chapter.title}><div className={'story-chapter story-chapter-'+(chapter.number||'quellen')} id={'kapitel-'+(chapter.number||'quellen')}>
    <header className="story-chapter-heading" data-story-block={chapter.heading.id}><span className="story-chapter-number" aria-hidden="true">{chapter.number?chapter.number.padStart(2,'0'):'↗'}</span><div><p className="story-eyebrow">{chapter.number?'Kälter · Die Scrollstory':'Zum Weiterlesen'}</p><h2>{chapter.title}</h2><EditButton block={chapter.heading} onEdit={onEdit}/></div></header>
