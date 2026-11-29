@@ -4,6 +4,7 @@ import { createDefaultState, normalizeState, type TemplateState } from './compar
 import { api, editToken } from './online';
 import { mergeChanges } from './merge';
 import { syncDelay } from './sync-schedule';
+import publishedSnapshot from './published-state.json';
 type Snapshot={revision:number;state:TemplateState;updatedAt:string};
 type Conflict={remote:Snapshot;ancestor:TemplateState;paths:string[]};
 export function useSharedProject(){
@@ -35,7 +36,7 @@ export function useSharedProject(){
   }catch(e){if((e as {status?:number}).status===409){setStatus('Änderungen werden abgeglichen …');}else{
    failures.current++;
    if(!base.current&&!fallbackLoaded.current){
-    try{const response=await fetch('./published-state.json');if(!response.ok)throw new Error('Leseversion nicht verfügbar');const saved:Snapshot=await response.json();if(stop.current)return;apply(normalizeState(saved.state));fallbackLoaded.current=true;setLoaded(true);editor.current=false;setCanEdit(false);}catch{/* Keep the retry screen if neither source is available. */}
+    if(stop.current)return;apply(normalizeState(publishedSnapshot.state));fallbackLoaded.current=true;setLoaded(true);editor.current=false;setCanEdit(false);
    }
    setStatus(fallbackLoaded.current&&!base.current?'Veröffentlichte Leseversion':'Nicht gespeichert · erneut versuchen');
    setError(fallbackLoaded.current&&!base.current?'Der gemeinsame Speicher ist vorübergehend nicht erreichbar. Die veröffentlichte Version bleibt lesbar; Bearbeiten und Online-Speichern sind erst nach Wiederherstellung möglich.':(e as Error).message);

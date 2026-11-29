@@ -2,7 +2,7 @@ import {it,expect} from 'vitest';
 import {readFileSync,existsSync} from 'node:fs';
 import {normalizeState} from './comparison-store';
 it('ships the complete published story with independently available media',()=>{
- const raw=readFileSync('public/published-state.json','utf8'),snapshot=JSON.parse(raw);
+ const raw=readFileSync('src/lib/published-state.json','utf8'),snapshot=JSON.parse(raw);
  const state=normalizeState(snapshot.state);
  expect(state.site.pages.find(p=>p.id==='home')?.blocks.length).toBe(75);
  expect(raw).not.toContain('workers.dev/media/');
